@@ -59,10 +59,17 @@ if (existsSync(join(build, 'index.html'))) {
 	if (html.length < 20_000) fail(`index.html is suspiciously small (${html.length} bytes)`);
 
 	// Stable identifiers: the three flagship repos, and every section anchor.
-	for (const slug of ['ternary-bonsai-inference', 'moe-680m', 'SDGs-Paper-Tester']) {
-		if (!html.includes(slug)) fail(`index.html does not mention flagship "${slug}"`);
+	for (const slug of [
+		'ternary-bonsai-inference',
+		'moe-680m',
+		'SDGs-Paper-Tester',
+		'pingora-proxy',
+		'examshield-cbt',
+		'SES-SNS-Webhook-Implementation'
+	]) {
+		if (!html.includes(slug)) fail(`index.html does not mention "${slug}"`);
 	}
-	for (const id of ['work', 'projects', 'stack', 'practice', 'background']) {
+	for (const id of ['work', 'spotlight', 'projects', 'stack', 'practice', 'background']) {
 		if (!html.includes(`id="${id}"`)) fail(`index.html has no #${id} section`);
 	}
 	if (html.includes('ReferenceError') || html.includes('Svelte error')) {

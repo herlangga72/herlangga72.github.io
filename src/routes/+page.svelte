@@ -1,14 +1,25 @@
 <script lang="ts">
 	import FlagshipCard from '$lib/components/FlagshipCard.svelte';
 	import ProjectIndex from '$lib/components/ProjectIndex.svelte';
+	import SpotlightCard from '$lib/components/SpotlightCard.svelte';
 
 	export let data: import('./$types').PageData;
 
-	const { identity, contact, stats, flagships, projects, languages, languageColors, skillGroups } =
-		data;
+	const {
+		identity,
+		contact,
+		stats,
+		flagships,
+		spotlight,
+		projects,
+		languages,
+		languageColors,
+		skillGroups
+	} = data;
 
 	const nav = [
 		{ href: '#work', label: 'Work' },
+		{ href: '#spotlight', label: 'Spotlight' },
 		{ href: '#projects', label: 'Projects' },
 		{ href: '#stack', label: 'Stack' },
 		{ href: '#practice', label: 'Practice' },
@@ -34,7 +45,7 @@
 		timeZone: 'UTC'
 	});
 
-	const metaDescription = `${identity.name} — ${identity.role}. ${identity.subline}. Pure-Rust LLM inference engines, Vulkan GPU kernels, and a bare-metal x86-64 OS.`;
+	const metaDescription = `${identity.name} — ${identity.role}. ${identity.subline}. Pure-Rust LLM inference engines, Vulkan GPU kernels, a bare-metal x86-64 OS, and an edge reverse proxy.`;
 
 	/**
 	 * JSON-LD for search engines.
@@ -244,11 +255,32 @@
 		</div>
 	</section>
 
+	<!-- ===================== SPOTLIGHT ===================== -->
+	<section id="spotlight" class="section">
+		<div class="shell">
+			<header class="max-w-2xl">
+				<p class="eyebrow">02 — Spotlight</p>
+				<h2 class="mt-3 text-2xl sm:text-3xl">Systems shipped recently</h2>
+				<p class="mt-3 text-sm leading-relaxed text-muted">
+					Products and services rather than engines: an edge proxy that replaces hand-written nginx
+					config, an exam portal that keeps its rules on the server, and an email-event webhook that
+					survives a dropped connection.
+				</p>
+			</header>
+
+			<div class="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+				{#each spotlight as entry}
+					<SpotlightCard {entry} />
+				{/each}
+			</div>
+		</div>
+	</section>
+
 	<!-- ===================== PROJECT INDEX ===================== -->
 	<section id="projects" class="section">
 		<div class="shell">
 			<header class="max-w-2xl">
-				<p class="eyebrow">02 — Everything else</p>
+				<p class="eyebrow">03 — Everything else</p>
 				<h2 class="mt-3 text-2xl sm:text-3xl">The full repository index</h2>
 				<p class="mt-3 text-sm leading-relaxed text-muted">
 					Every repository I own, newest and most notable first. Forks are counted but not listed,
@@ -277,7 +309,7 @@
 	<section id="stack" class="section">
 		<div class="shell">
 			<header class="max-w-2xl">
-				<p class="eyebrow">03 — Capabilities</p>
+				<p class="eyebrow">04 — Capabilities</p>
 				<h2 class="mt-3 text-2xl sm:text-3xl">What I actually work in</h2>
 				<p class="mt-3 text-sm leading-relaxed text-muted">
 					Grouped by the kind of work it maps to, not by invented proficiency scores. Every entry
@@ -346,7 +378,7 @@
 		<section id="practice" class="section">
 			<div class="shell">
 				<header class="max-w-2xl">
-					<p class="eyebrow">04 — Practice log</p>
+					<p class="eyebrow">05 — Practice log</p>
 					<h2 class="mt-3 text-2xl sm:text-3xl">Consistency, not a scoreboard</h2>
 					<p class="mt-3 text-sm leading-relaxed text-muted">
 						Algorithmic practice is a habit, not an achievement, so it lives down here instead of in
@@ -422,7 +454,7 @@
 	<section id="background" class="section">
 		<div class="shell grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-16">
 			<div>
-				<p class="eyebrow">05 — Education</p>
+				<p class="eyebrow">06 — Education</p>
 				<ul class="mt-5 space-y-4">
 					{#each data.background.education as e}
 						<li class="border-l-2 border-line pl-4">
@@ -459,7 +491,7 @@
 	<section id="contact" class="section">
 		<div class="shell">
 			<div class="panel p-6 sm:p-10">
-				<p class="eyebrow">06 — Contact</p>
+				<p class="eyebrow">07 — Contact</p>
 				<h2 class="mt-3 max-w-2xl text-2xl sm:text-3xl">
 					Hiring for systems, GPU, or AI-infrastructure work? I'd like to talk.
 				</h2>

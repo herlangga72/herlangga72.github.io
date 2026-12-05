@@ -12,6 +12,7 @@ import {
 	identity,
 	contact,
 	flagships,
+	spotlight,
 	descriptionOverrides,
 	skillGroups,
 	background,
@@ -55,7 +56,9 @@ function toRow(r: GhRepo): ProjectRow {
 	return {
 		name: r.name,
 		url: r.html_url,
-		description: r.description ?? descriptionOverrides[r.name] ?? null,
+		// Curated descriptions win so older or non-English repo blurbs can be
+		// replaced without touching GitHub.
+		description: descriptionOverrides[r.name] ?? r.description ?? null,
 		language: r.language,
 		stars: r.stargazers_count,
 		forks: r.forks_count,
@@ -135,6 +138,7 @@ export async function load() {
 			year: new Date().getUTCFullYear()
 		},
 		flagships: enrichedFlagships,
+		spotlight,
 		projects: owned,
 		languages,
 		languageColors: LANGUAGE_COLORS,

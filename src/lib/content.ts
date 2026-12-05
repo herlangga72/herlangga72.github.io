@@ -58,6 +58,87 @@ export type Flagship = {
 };
 
 /**
+ * Recently shipped systems with a different shape from the flagships: products and
+ * services rather than engines. Kept separate so the three-flagship rule (PLAN.md F1)
+ * stays intact while newer work is still visible above the repository index.
+ *
+ * Every claim restates the project README; no invented metrics.
+ */
+export type SpotlightEntry = {
+	id: string;
+	repo: string;
+	title: string;
+	tagline: string;
+	/** Why it exists, in his own words where available. */
+	reason?: string;
+	metrics: Metric[];
+	bullets: string[];
+};
+
+export const spotlight: SpotlightEntry[] = [
+	{
+		id: 'pingora',
+		repo: 'pingora-proxy',
+		title: 'PingoraOS — edge reverse proxy & multi-node gateway',
+		tagline:
+			'A single Rust binary on Cloudflare Pingora that terminates public TLS, owns routes and certificates, and manages WireGuard nodes — with a Svelte 5 control panel embedded in the same process.',
+		reason:
+			'Configuring the config in nginx should not be hard, and it should not crash all the system.',
+		metrics: [
+			{ value: '1', label: 'single binary' },
+			{ value: '4', label: 'balancing strategies' },
+			{ value: 'TLS 1.3', label: '+ HTTP/2' },
+			{ value: 'WireGuard', label: 'multi-node' },
+			{ value: 'ACME', label: 'auto certificates' }
+		],
+		bullets: [
+			'One Pingora data plane owns TLS, HTTP/2, routing, compression, static serving and rate limits; the control panel is embedded in the binary rather than deployed beside it.',
+			'Nodes join over WireGuard, so edge services need no public ports or public certificates; Add Node returns a one-time `curl ... | sudo bash` enrollment script.',
+			'Routes, users, nodes and certificates live in SQLite in WAL mode, behind Google OAuth 2.0 with signed `HttpOnly` sessions and origin checks on mutations.',
+			'Docker, WireGuard peers and PTY terminals are managed on the control plane or over SSH on enrolled nodes, with live metrics and searchable request logs.'
+		]
+	},
+	{
+		id: 'examshield',
+		repo: 'examshield-cbt',
+		title: 'ExamShield CBT — server-enforced exam portal',
+		tagline:
+			'SvelteKit SSR computer-based-test portal on Firestore and Cloud Run, built so exam state and anti-cheat decisions stay on the server instead of the browser.',
+		metrics: [
+			{ value: 'Argon2id', label: 'password hashing' },
+			{ value: '1', label: 'device per student' },
+			{ value: '6-digit', label: 'unlock codes' },
+			{ value: 'SSR', label: 'every page' }
+		],
+		bullets: [
+			'Sessions are server-owned with absolute deadlines and one active device per student; reloading the page is recorded as a violation.',
+			'Per-exam PINs gate the Google Form URL, which never appears in the SSR HTML, and each session has a rotating 6-digit unlock code the teacher can open or rotate.',
+			'Passwords are Argon2id and sessions are HMAC-signed then revalidated against the database on every request, so disabling an account cuts its session immediately.',
+			'Anti-cheat warnings, violation logs with CSV export, rate-limited login/PIN endpoints, and server-side Google Sheets webhooks that avoid CORS.'
+		]
+	},
+	{
+		id: 'ses',
+		repo: 'SES-SNS-Webhook-Implementation',
+		title: 'SES → SNS → ClickHouse webhook',
+		tagline:
+			'Rust Axum handler for AWS SES tracer events delivered through Amazon SNS, with local libsql buffering and a dedicated ClickHouse drainer.',
+		metrics: [
+			{ value: 'SHA1/256', label: 'SNS verification' },
+			{ value: '10,000', label: 'MPSC buffer' },
+			{ value: '60s', label: 'drain interval' },
+			{ value: 'libsql', label: 'WAL buffer' }
+		],
+		bullets: [
+			'Verifies every SNS message with SHA1/SHA256 signatures against a cached X.509 certificate before parsing the SES event.',
+			'A bounded 10,000-slot MPSC channel batches into a libsql WAL every 50 ms or 100 events, so events survive a dropped uplink instead of vanishing.',
+			'A dedicated thread drains to ClickHouse every 60 seconds and deletes buffered rows only after ClickHouse confirms `200 OK`.',
+			'Permanent bounces and complaints feed a suppression list, and a `/traces/:message_id` endpoint reads buffered events back out.'
+		]
+	}
+];
+
+/**
  * Exactly three, chosen so each proves a different claim (PLAN.md F1):
  *  1. depth in model internals, 2. hardware/GPU fluency, 3. shipping a usable product.
  */
@@ -168,6 +249,12 @@ gdev.rs           one Vulkan command buffer per token`
  * Repos where nothing verifiable could be said are intentionally absent.
  */
 export const descriptionOverrides: Record<string, string> = {
+	'pingora-proxy':
+		"PingoraOS edge reverse proxy: one Rust binary on Pingora with an embedded Svelte 5 control panel, Google OAuth, WireGuard multi-node routing, and automatic Let's Encrypt.",
+	'examshield-cbt':
+		'SvelteKit SSR exam portal on Firestore and Cloud Run: Argon2id, server-owned sessions, per-exam PINs, rotating unlock codes, and anti-cheat logging.',
+	'SES-SNS-Webhook-Implementation':
+		'Rust Axum webhook for AWS SES tracer events via SNS, buffering into libsql and draining to ClickHouse every 60 seconds.',
 	'h-mail':
 		'Self-hosted email client with an AI agent, running entirely on Cloudflare Workers — Durable Objects + SQLite per mailbox, R2 attachments, Workers AI.',
 	'Blender-CLI-TUI-Renderer':
@@ -235,13 +322,20 @@ export const skillGroups: SkillGroup[] = [
 		title: 'Backend & infrastructure',
 		blurb: 'Shipped services, not just exercises.',
 		skills: [
+			{ name: 'Pingora / reverse proxies', evidence: 'pingora-proxy' },
+			{ name: 'WireGuard multi-node routing', evidence: 'pingora-proxy' },
+			{ name: "Let's Encrypt / ACME", evidence: 'pingora-proxy' },
 			{ name: 'Rust HTTP services', evidence: 'SDGs-Paper-Tester' },
+			{ name: 'Axum webhooks', evidence: 'SES-SNS-Webhook-Implementation' },
+			{ name: 'AWS SES / SNS', evidence: 'SES-SNS-Webhook-Implementation' },
 			{ name: 'Cloudflare Workers', evidence: 'h-mail' },
 			{ name: 'Durable Objects + SQLite', evidence: 'h-mail' },
 			{ name: 'R2 object storage', evidence: 'h-mail' },
 			{ name: 'Workers AI / agents', evidence: 'h-mail' },
 			{ name: 'Webhooks & integrations', evidence: 'Simple-Webhook-For-Sendgrid' },
 			{ name: 'AWS Bedrock', evidence: 'AWS-Bedrock-Wrapper-to-OpenAI-Compatible' },
+			{ name: 'Firebase / Firestore', evidence: 'examshield-cbt' },
+			{ name: 'Cloud Run', evidence: 'examshield-cbt' },
 			{ name: 'Docker', evidence: 'SDGs-Paper-Tester' },
 			{ name: 'Django', evidence: 'Preview-django-view' },
 			{ name: 'Laravel', evidence: 'laravel-untuk-test-masuk' }
@@ -251,6 +345,8 @@ export const skillGroups: SkillGroup[] = [
 		title: 'Data & tooling',
 		blurb: 'The unglamorous half of shipping.',
 		skills: [
+			{ name: 'ClickHouse ingestion', evidence: 'SES-SNS-Webhook-Implementation' },
+			{ name: 'libsql / SQLite WAL', evidence: 'SES-SNS-Webhook-Implementation' },
 			{ name: 'SQLite', evidence: 'SDGs-Paper-Tester' },
 			{ name: 'Crossref API', evidence: 'SDGs-Paper-Tester' },
 			{ name: 'Scopus query semantics', evidence: 'SDGs-Paper-Tester' },
@@ -263,6 +359,8 @@ export const skillGroups: SkillGroup[] = [
 		title: 'Frontend',
 		blurb: 'Enough to ship the whole thing yourself.',
 		skills: [
+			{ name: 'Svelte 5', evidence: 'pingora-proxy' },
+			{ name: 'SvelteKit SSR', evidence: 'examshield-cbt' },
 			{ name: 'SvelteKit', evidence: 'herlangga72.github.io' },
 			{ name: 'Svelte', evidence: 'admin-dashboard' },
 			{ name: 'Tailwind CSS', evidence: 'herlangga72.github.io' },
@@ -309,6 +407,9 @@ export const background = {
 
 /** Repos that get a "notable" flag in the index even without stars. */
 export const notableRepos = new Set([
+	'pingora-proxy',
+	'examshield-cbt',
+	'SES-SNS-Webhook-Implementation',
 	'ternary-bonsai-inference',
 	'moe-680m',
 	'SDGs-Paper-Tester',

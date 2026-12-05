@@ -1,4 +1,4 @@
-import { identity, contact, background, flagships, skillGroups } from '$lib/content';
+import { identity, contact, background, flagships, spotlight, skillGroups } from '$lib/content';
 
 export const prerender = true;
 
@@ -22,6 +22,11 @@ export async function GET() {
 					title: f.title,
 					url: `https://github.com/herlangga72/${f.repo}`,
 					liveUrl: f.liveUrl ?? null
+				})),
+				spotlightRepos: spotlight.map((s) => ({
+					repo: s.repo,
+					title: s.title,
+					url: `https://github.com/herlangga72/${s.repo}`
 				})),
 				capabilities: skillGroups.map((g) => ({
 					group: g.title,
